@@ -10,9 +10,7 @@ net = pp.create_empty_network(f_hz=50, sn_mva=100)
     
 vmin = 0.95
 vmax = 1.1
-load_max = 100. 
-load_increase_act = 100 # [MW]
-load_increase_react = 50 # [MAVr]
+load_max = 100.
 
     
 # list of Buses
@@ -60,7 +58,7 @@ LOAD_N8 = pp.create_load(net, bus=N8, p_mw=230.0, q_mvar=75.0, name="N8", in_ser
 LOAD_N9 = pp.create_load(net, bus=N9, p_mw=220.0, q_mvar=70.0, name="N9", in_service=True, max_p_mw=220., min_p_mw=220., max_q_mvar=70., min_q_mvar=70., controllable = True)
 LOAD_N13 = pp.create_load(net, bus=N13, p_mw=300.0, q_mvar=75.0, name="N13", in_service=True, max_p_mw=300., min_p_mw=300., max_q_mvar=75., min_q_mvar=75., controllable = True)
 LOAD_N203 = pp.create_load(net, bus=N203, p_mw=360.0, q_mvar=180.0, name="N203", in_service=True, max_p_mw=540., min_p_mw=360., max_q_mvar=180., min_q_mvar=180., controllable = True)
-LOAD_N206 = pp.create_load(net, bus=N206, p_mw=360.0 + load_increase_act, q_mvar=180.0 + load_increase_react, name="N206", in_service=True, max_p_mw=360. + load_increase_act, min_p_mw=360. + load_increase_act, max_q_mvar=180. + load_increase_react, min_q_mvar=180. + load_increase_react, controllable = True)
+LOAD_N206 = pp.create_load(net, bus=N206, p_mw=360.0, q_mvar=180.0, name="N206", in_service=True, max_p_mw=360., min_p_mw=360., max_q_mvar=180., min_q_mvar=180., controllable = True)
 LOAD_N202 = pp.create_load(net, bus=N202, p_mw=360.0, q_mvar=180.0, name="N202", in_service=True, max_p_mw=360., min_p_mw=360., max_q_mvar=180., min_q_mvar=180., controllable = True)
 LOAD_N205 = pp.create_load(net, bus=N205, p_mw=360.0, q_mvar=180.0, name="N205", in_service=True, max_p_mw=360., min_p_mw=360., max_q_mvar=180., min_q_mvar=180., controllable = True)
 LOAD_N201 = pp.create_load(net, bus=N201, p_mw=360.0, q_mvar=180.0, name="N201", in_service=True, max_p_mw=360., min_p_mw=360., max_q_mvar=180., min_q_mvar=180., controllable = True)
@@ -150,7 +148,60 @@ ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,16, 1.01,1.021, or
 ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,17, 1.01,1.021, order = 0)
 ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,18, 1.01,1.021, order = 0)
 
-# Source : N14, Load : N206 
-pp.runpp(net)
-pf_res_plotly(net, aspectratio=(1,1))
-simple_plotly(net)
+###################################################
+# Méthode: On ajoute une source et une charge. On veut que la source fournisse la charge demander plus les pertes.
+# On calcul donc les pertes à l'état de réf (le script fournit) et la puissance que fournit le slack node,
+# puis on augment la puissance du générateur jusqu'à ce que le slack node retrouve son état initial, c'est à dire
+# quand le générateur compense aussi les pertes dû au lignes et au transformateurs
+###################################################
+
+pp.runpp(net, enforce_q_lims=False)  
+
+p_G8_init = net.res_gen.loc[G8, "p_mw"]
+p_slack_init = net.res_gen.loc[G6, "p_mw"]
+p_loss_init = net.res_line["pl_mw"].sum() + net.res_trafo["pl_mw"].sum()
+
+p_from_init = net.res_line["p_from_mw"].copy()
+p_to_init = net.res_line["p_to_mw"].copy()
+
+print(f"Initial losses: {p_loss_init} [MW]")
+print(f"Initial power in the slack: {p_slack_init} [MW]")
+print(f"Initial Power of the Generator at Node N14: {p_G8_init} [MW]")
+
+net.load.loc[LOAD_N206, "p_mw"] += 100.0
+net.load.loc[LOAD_N206, "q_mvar"] += 50.0
+
+p_G8_target = p_G8_init + 100.0
+net.gen.loc[G8, "p_mw"] = p_G8_target
+
+tol = 0.1      # bien en dessous de la tolérance de 0.5 MW demandée
+max_iter = 100
+
+for it in range(max_iter):
+    pp.runpp(net, enforce_q_lims=False)
+    if not net.converged:
+        raise RuntimeError(f"Non-convergence à l'itération {it}")
+
+    p_slack_curr = net.res_gen.loc[G6, "p_mw"]
+    p_loss_curr = net.res_line["pl_mw"].sum() + net.res_trafo["pl_mw"].sum()
+
+    # Si G8 compense exactement la charge + les pertes additionnelles,
+    # le slack retrouve sa contribution active initiale (p_slack_curr ≈ p_slack_init)
+    delta_slack = p_slack_curr - p_slack_init
+
+    if abs(delta_slack) <= tol:
+        print(f"Convergé en {it + 1} itérations !")
+        break
+
+    # Mise à jour par point fixe : si le slack fournit delta_slack en trop,
+    # on augmente d'autant la consigne de G8
+    p_G8_target += delta_slack
+    net.gen.loc[G8, "p_mw"] = p_G8_target
+else:
+    print("Attention : max_iter atteint sans passer sous la tolérance.")
+
+p_G8_final = net.res_gen.loc[G8, "p_mw"]
+p_loss_final = net.res_line["pl_mw"].sum() + net.res_trafo["pl_mw"].sum()
+
+print(f"Puissance active finale de G8 : {p_G8_final:.3f} MW (augmentation : +{p_G8_final - p_G8_init:.3f} MW)")
+print(f"Pertes actives additionnelles   : +{p_loss_final - p_loss_init:.3f} MW")
