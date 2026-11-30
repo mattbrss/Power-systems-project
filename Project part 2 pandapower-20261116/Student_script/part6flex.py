@@ -6,6 +6,11 @@ from pandapower.plotting.plotly import pf_res_plotly
 from pandapower.plotting.plotly import simple_plotly
 import pandapower.control as ct
 import numpy as np
+import sys, os 
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import Fixed_script.cigre_net as base
+from plot_network import afficher_reseau_local
+
 net = pp.create_empty_network(f_hz=50, sn_mva=100)
     
 vmin = 0.95
@@ -132,26 +137,60 @@ pp.create_transformer_from_parameters(net, hv_bus=N107, lv_bus=N207, sn_mva=500.
 # list of Generators:
 G1 = pp.create_gen(net, p_mw=700.0, max_q_mvar=638.58, min_q_mvar=-250.0, sn_mva=1000.0, bus=M1, vm_pu=0.99958, name="M1", slack=False, in_service=True, min_p_mw=0., max_p_mw=850., controllable = True)
 G2 = pp.create_gen(net, p_mw=600.0, max_q_mvar=696.53, min_q_mvar=-250.0, sn_mva=1000.0, bus=M2, vm_pu=0.99958, name="M2", slack=False, in_service=True, min_p_mw=0., max_p_mw=850., controllable = True)
-G3=pp.create_gen(net, p_mw=375.0, max_q_mvar=220.83, min_q_mvar=-50.0, sn_mva=450.00, bus=M3, vm_pu=0.99000, name="M3", slack=False, in_service=True, min_p_mw=0., max_p_mw=405., controllable = True)
-G4=pp.create_gen(net, p_mw=250.0, max_q_mvar=143.76, min_q_mvar=-50.0, sn_mva=300.00, bus=M4, vm_pu=0.97580, name="M4", slack=False, in_service=True, min_p_mw=0., max_p_mw=270., controllable = True)
-G5=pp.create_gen(net, p_mw=375.0, max_q_mvar=220.97, min_q_mvar=-50.0, sn_mva=450.00, bus=M5, vm_pu=0.99040, name="M5", slack=False, in_service=True, min_p_mw=0., max_p_mw=405., controllable = True)
-G6=pp.create_gen(net, p_mw=804.0, max_q_mvar=572.16, min_q_mvar=-250.0, sn_mva=1000.0, bus=M6, vm_pu=1.0100, name="M6", slack=True, in_service=True, min_p_mw=0., max_p_mw=850., controllable = True)
-G7=pp.create_gen(net, p_mw=255.0, max_q_mvar=9999.0, min_q_mvar=-999.0, sn_mva=1000.0, bus=N12, vm_pu=1.0994, name="N12", slack=False, in_service=True, min_p_mw=0., max_p_mw=5000., controllable = True)
-G8=pp.create_gen(net, p_mw=174.0, max_q_mvar=9999.0, min_q_mvar=-999.0, sn_mva=1000.0, bus=N14, vm_pu=1.0929, name="N14", slack=False, in_service=True, min_p_mw=0., max_p_mw=2450., controllable = True)
+G3 = pp.create_gen(net, p_mw=375.0, max_q_mvar=220.83, min_q_mvar=-50.0, sn_mva=450.00, bus=M3, vm_pu=0.99000, name="M3", slack=False, in_service=True, min_p_mw=0., max_p_mw=405., controllable = True)
+G4 = pp.create_gen(net, p_mw=250.0, max_q_mvar=143.76, min_q_mvar=-50.0, sn_mva=300.00, bus=M4, vm_pu=0.97580, name="M4", slack=False, in_service=True, min_p_mw=0., max_p_mw=270., controllable = True)
+G5 = pp.create_gen(net, p_mw=375.0, max_q_mvar=220.97, min_q_mvar=-50.0, sn_mva=450.00, bus=M5, vm_pu=0.99040, name="M5", slack=False, in_service=True, min_p_mw=0., max_p_mw=405., controllable = True)
+G6 = pp.create_gen(net, p_mw=804.0, max_q_mvar=572.16, min_q_mvar=-250.0, sn_mva=1000.0, bus=M6, vm_pu=1.0100, name="M6", slack=True, in_service=True, min_p_mw=0., max_p_mw=850., controllable = True)
+G7 = pp.create_gen(net, p_mw=255.0, max_q_mvar=9999.0, min_q_mvar=-999.0, sn_mva=1000.0, bus=N12, vm_pu=1.0994, name="N12", slack=False, in_service=True, min_p_mw=0., max_p_mw=5000., controllable = True)
+G8 = pp.create_gen(net, p_mw=174.0, max_q_mvar=9999.0, min_q_mvar=-999.0, sn_mva=1000.0, bus=N14, vm_pu=1.0929, name="N14", slack=False, in_service=True, min_p_mw=0., max_p_mw=2450., controllable = True)
 
-# Controllers :
-ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,12, 1.01,1.021, order = 0)
-ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,13, 1.01,1.021, order = 0)
-ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,14, 1.01,1.021, order = 0)
-ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,15, 1.01,1.021, order = 0)
-ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,16, 1.01,1.021, order = 0)
-ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,17, 1.01,1.021, order = 0)
-ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,18, 1.01,1.021, order = 0)
+# =========================================================================
+#   Begining of file changes
+# =========================================================================
+# create the cost functions for the generators (linear cost function)
+pp.create_poly_cost(net, 0, 'gen', cp1_eur_per_mw=60)
+pp.create_poly_cost(net, 1, 'gen', cp1_eur_per_mw=60)
+pp.create_poly_cost(net, 2, 'gen', cp1_eur_per_mw=60)
+pp.create_poly_cost(net, 3, 'gen', cp1_eur_per_mw=60)
+pp.create_poly_cost(net, 4, 'gen', cp1_eur_per_mw=60)
+pp.create_poly_cost(net, 5, 'gen', cp1_eur_per_mw=60)
+pp.create_poly_cost(net, 6, 'gen', cp1_eur_per_mw=60)
+pp.create_poly_cost(net, 7, 'gen', cp1_eur_per_mw=60)
+
+# Supprimer les limites Q avec une grande valeur finie (évite le NaN de ±np.inf)
+net.gen["min_q_mvar"] = -99999.0
+net.gen["max_q_mvar"] = 99999.0
+
+# Rendre toutes les charges non contrôlables
+net.load["controllable"] = False
+
+# Rendre la charge N203 contrôlable et augmenter sa limite Q
+nx_name = "N203" 
+idx_load = net.load[net.load["name"] == nx_name].index[0]
+net.load.loc[idx_load, "controllable"] = True
+# net.load.loc[idx_load, "max_q_mvar"] = 270.0
+
+# Créer une fonction de coût pour la charge N203 avec un coût négatif pour encourager la production
+pp.create_poly_cost(net, element=idx_load, et="load", cp1_eur_per_mw=-100.0)
+
+# Run the power flow to get the initial tap positions of the transformers
+pp.runpp(base.net, run_control=True)
+net.trafo["tap_pos"] = base.net.trafo["tap_pos"].copy()
 
 
-"""
-Create the constraints here
-+
-Launch the right routine too
+if __name__ == "__main__":
+    pp.runopp(net)
 
-"""
+    # Production de chaque générateur
+    print(net.res_gen[["p_mw", "q_mvar", "vm_pu"]])
+    print(net.trafo[["name", "tap_pos"]])
+    print("Coût total :", net.res_cost, "€/h")
+
+    print(f"Puissance fournie à {nx_name} :", net.res_load.loc[idx_load, "p_mw"], "MW, Q :", net.res_load.loc[idx_load, "q_mvar"], "MVar")
+    print("Charge max transformateurs :", net.res_trafo["loading_percent"].max(), "%")
+    res_trafo_named = net.res_trafo.join(net.trafo["name"])
+    print(res_trafo_named[["name", "loading_percent"]].sort_values("loading_percent", ascending=False).head(3))
+
+    # Affichage du réseau
+    afficher_reseau_local(net, titre="Résultats OPF - Partie 6.2")
+
