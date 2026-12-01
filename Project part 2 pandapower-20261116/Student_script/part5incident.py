@@ -148,3 +148,28 @@ ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,16, 1.01,1.021, or
 ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,17, 1.01,1.021, order = 0)
 ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,18, 1.01,1.021, order = 0)
 
+########################################################################################################
+# Initial state
+pp.runpp(net, enforce_q_lims=True,run_control=True)
+plot.pf_res_plotly(net)
+
+# If M2 is lost the Load Flow do not converge (delta_f = -0.13115)
+# If M5 is lost the Load Flow do converge (delta_f = -0.075)
+net.gen.loc[G5,"in_service"] = False
+pp.runpp(net, enforce_q_lims=True,run_control=True)
+plot.pf_res_plotly(net)
+
+# loss of the line N6-N7 (delta_f = -0.0000206)
+net.gen.loc[G5,"in_service"] = True
+idx_line = net.line.index[net.line.name == "'N6N7"][0]
+net.line.loc[idx_line, "in_service"] = False
+pp.runpp(net, enforce_q_lims=True,run_control=True)
+plot.pf_res_plotly(net)
+
+# loss of the line N1-N2 (delta_f = -0.0668)
+net.line.loc[idx_line, "in_service"] = True
+idx_line = net.line.index[net.line.name == "'N1N2"][0]
+net.line.loc[idx_line, "in_service"] = False
+pp.runpp(net, enforce_q_lims=True,run_control=True)
+plot.pf_res_plotly(net)
+

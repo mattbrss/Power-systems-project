@@ -160,6 +160,7 @@ pp.runpp(net, enforce_q_lims=False)
 p_G8_init = net.res_gen.loc[G8, "p_mw"]
 p_slack_init = net.res_gen.loc[G6, "p_mw"]
 p_loss_init = net.res_line["pl_mw"].sum() + net.res_trafo["pl_mw"].sum()
+print(f"Puissance reactive de G8 : {net.res_gen.loc[G8,"q_mvar"]} MVAr")
 
 p_from_init = net.res_line["p_from_mw"].copy()
 p_to_init = net.res_line["p_to_mw"].copy()
@@ -205,3 +206,4 @@ p_loss_final = net.res_line["pl_mw"].sum() + net.res_trafo["pl_mw"].sum()
 
 print(f"Puissance active finale de G8 : {p_G8_final:.3f} MW (augmentation : +{p_G8_final - p_G8_init:.3f} MW)")
 print(f"Pertes actives additionnelles   : +{p_loss_final - p_loss_init:.3f} MW")
+print(f"Puissance reactive de G8 à la fin : {net.res_gen.loc[G8,"q_mvar"]} MVAr")
