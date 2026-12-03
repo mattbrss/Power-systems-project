@@ -159,14 +159,14 @@ net.gen.loc[G5,"in_service"] = False
 pp.runpp(net, enforce_q_lims=True,run_control=True)
 plot.pf_res_plotly(net)
 
-# loss of the line N6-N7 (delta_f = -0.0000206)
+# loss of the line N6-N7 (delta_f = 0.0000206)
 net.gen.loc[G5,"in_service"] = True
 idx_line = net.line.index[net.line.name == "'N6N7"][0]
 net.line.loc[idx_line, "in_service"] = False
 pp.runpp(net, enforce_q_lims=True,run_control=True)
 plot.pf_res_plotly(net)
 
-# loss of the line N1-N2 (delta_f = -0.0668)
+# loss of the line N1-N2 (delta_f = 0.0668)
 net.line.loc[idx_line, "in_service"] = True
 idx_line = net.line.index[net.line.name == "'N1N2"][0]
 net.line.loc[idx_line, "in_service"] = False
