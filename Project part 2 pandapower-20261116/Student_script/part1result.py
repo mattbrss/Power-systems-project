@@ -242,12 +242,18 @@ Y = 1j * omega * net.line.at[idx_line, "c_nf_per_km"] * 1e-9
 
 Zc = np.sqrt(Z/Y)
 
+Un = net.bus.at[N6, "vn_kv"]
+
+Sn = (np.abs(Un))**2/(np.conj(Zc))
+
 # print("=== Question 1.3 ===")
 
-# print("--- Réponse ---")
-# print(f"|Zc| = {abs(Zc):.3f} Ω")
-# print(f"Phase de Zc = {np.degrees(np.angle(Zc)):.3f} °")
+# print("--- Vérification ---")
+# print(f"Zc = {Zc:.3f}")
 
+# print("--- Résultats ---")
+# print(f"Sn = {Sn:.3f} [MVA]")
+# print(f"Sn = {np.abs(Sn):.3f} [MVA] ∠ {np.angle(Sn, deg=True):.4f}°")
 # print("\n")
 
 # --- Question 1.4 ---
@@ -334,12 +340,12 @@ Q_balance = net.res_trafo.at[idx, "ql_mvar"]
 
 loading = net.res_trafo.at[idx, "loading_percent"]
 
-# print("=== Question 1.7 ===")
+print("=== Question 1.7 ===")
 
-# print("--- Réponse ---")
-# print(f"Loading = {loading:.3f} %")
+print("--- Réponse ---")
+print(f"Loading = {loading:.3f} %")
 
-# print("\n")
+print("\n")
 
 idx_load  = net.load.index[net.load.bus == N207][0]
 idx_shunt = net.shunt.index[net.shunt.bus == N207][0]
@@ -355,15 +361,15 @@ Q_shunt = net.shunt.at[idx_shunt, "q_mvar"]
 cos_phi_without = P_load/np.sqrt(P_load**2+Q_load**2)
 cos_phi_with = P_load/np.sqrt(P_load**2+(Q_load+Q_shunt)**2)
 
-print("=== Question 1.8 ===")
+# print("=== Question 1.8 ===")
 
-print("--- Données ---")
-print(f"P_load = {P_load:.3f} MW")
-print(f"Q_load = {Q_load:.3f} MVAr")
-print(f"Q_shunt = {Q_shunt:.3f} MVAr")
+# print("--- Données ---")
+# print(f"P_load = {P_load:.3f} MW")
+# print(f"Q_load = {Q_load:.3f} MVAr")
+# print(f"Q_shunt = {Q_shunt:.3f} MVAr")
 
-print("--- Réponse ---")
-print(f"cos φ without = {cos_phi_without:.3f}")
-print(f"cos φ with = {cos_phi_with:.3f}")
+# print("--- Réponse ---")
+# print(f"cos φ without = {cos_phi_without:.3f}")
+# print(f"cos φ with = {cos_phi_with:.3f}")
 
 # print("\n")

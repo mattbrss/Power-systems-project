@@ -115,7 +115,7 @@ pp.create_transformer_from_parameters(net, hv_bus=N7, lv_bus=N105, sn_mva=550.0,
 pp.create_transformer_from_parameters(net, hv_bus=N4, lv_bus=N102, sn_mva=550.0, name='N4N102', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=150.0, vkr_percent=0.416, vk_percent=24.542525888750735, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=14,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
 pp.create_transformer_from_parameters(net, hv_bus=N5, lv_bus=N106, sn_mva=550.0, name='N5N106', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=150.0, vkr_percent=0.151, vk_percent=11.596983099065032, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=6,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
 
-pp.create_transformer_from_parameters(net, hv_bus=N6, lv_bus=N104, sn_mva=550.0, name='N6N104', shift_degree=330.0, vn_hv_kv=380.0, vn_lv_kv=150.0, vkr_percent=0.146, vk_percent=11.440931605424446, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=2,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
+pp.create_transformer_from_parameters(net, hv_bus=N6, lv_bus=N104, sn_mva=550.0, name='N6N104', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=150.0, vkr_percent=0.146, vk_percent=11.440931605424446, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=2,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
 
 pp.create_transformer_from_parameters(net, hv_bus=N1, lv_bus=M1, sn_mva=1000.0, name='M1N1', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=20.0, vkr_percent=0.23, vk_percent=10.702471677140752, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=8,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
 pp.create_transformer_from_parameters(net, hv_bus=N1, lv_bus=M2, sn_mva=1000.0, name='M2N1', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=20.0, vkr_percent=0.117, vk_percent=9.854694566550501, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=6,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
@@ -160,22 +160,207 @@ Launch the Power Flow routine here
 
 Display the results you need
 
-"""
+# """
 
-import pandas as pd
-kw = dict(run_control=True, calculate_voltage_angles=True, init="dc", max_iteration=50)
+idx = net.trafo.index[net.trafo.name == "N6N104"][0]
 
-rows = []
-for ang in [0, 5, 10, 15, 20, 25, 30, 330]:   # 330 = Yd11
-    net.trafo.loc[5, "shift_degree"] = ang
-    try:
-        pp.runpp(net, **kw)
-        rows.append(dict(shift=ang,
-                         P_T5=net.res_trafo.at[5, "p_hv_mw"],
-                         Q_T5=net.res_trafo.at[5, "q_hv_mvar"],
-                         load_T5=net.res_trafo.at[5, "loading_percent"],
-                         load_T2=net.res_trafo.at[2, "loading_percent"],
-                         Vmin=net.res_bus.vm_pu.min()))
-    except pp.LoadflowNotConverged:
-        rows.append(dict(shift=ang, P_T5="no conv."))
-print(pd.DataFrame(rows))
+# net.trafo.at[idx, "shift_degree"] = -30
+
+pp.runpp(net, calculate_voltage_angles=True)
+
+U_B6 = net.trafo.at[idx, "vn_hv_kv"]
+U_B104 = net.trafo.at[idx, "vn_lv_kv"]
+S_B = net.trafo.at[idx, "sn_mva"]
+
+U6 = net.res_trafo.at[idx, "vm_hv_pu"]
+theta6 = net.res_trafo.at[idx, "va_hv_degree"]
+U104 = net.res_trafo.at[idx, "vm_lv_pu"]
+theta104 = net.res_trafo.at[idx, "va_lv_degree"]
+
+print("--- Initial ---")
+print(f"U_B6 =  {U_B6:.3f} kV")
+print(f"U_B104 =  {U_B104:.3f} kV")
+print(f"U6 = {U6:.5f} pu ∠ {theta6:.4f}°")
+print(f"U104 = {U104:.5f} pu ∠ {theta104:.4f}°")
+
+net.trafo.at[idx, "vector_group"] = "Yd"
+net.trafo.at[idx, "shift_degree"] = -30
+
+pp.runpp(net, calculate_voltage_angles=True)
+
+U_B6 = net.trafo.at[idx, "vn_hv_kv"]
+U_B104 = net.trafo.at[idx, "vn_lv_kv"]
+S_B = net.trafo.at[idx, "sn_mva"]
+
+U6 = net.res_trafo.at[idx, "vm_hv_pu"]
+theta6 = net.res_trafo.at[idx, "va_hv_degree"]
+U104 = net.res_trafo.at[idx, "vm_lv_pu"]
+theta104 = net.res_trafo.at[idx, "va_lv_degree"]
+
+print("--- Phase shift ---")
+print(f"U_B6 =  {U_B6:.3f} kV")
+print(f"U_B104 =  {U_B104:.3f} kV")
+print(f"U6 = {U6:.5f} pu ∠ {theta6:.4f}°")
+print(f"U104 = {U104:.5f} pu ∠ {theta104:.4f}°")
+
+# import copy
+# import pandas as pd
+# import pandapower as pp
+
+# idx = net.trafo.index[net.trafo.name == "N6N104"][0]
+# trafos_380_150 = net.trafo.index[net.trafo.name.isin(
+#     ["N6N104"])]
+
+# hv, lv = net.trafo.at[idx, "hv_bus"], net.trafo.at[idx, "lv_bus"]
+
+# def run_case(shift):
+#     n = copy.deepcopy(net)
+#     n.trafo.at[idx, "shift_degree"] = shift
+#     try:
+#         pp.runpp(n, run_control=True, calculate_voltage_angles=True,
+#                  init="dc", max_iteration=50)
+#     except pp.LoadflowNotConverged:
+#         return {"shift (°)": shift, "converged": False}
+#     rt, rl, rb = n.res_trafo, n.res_line, n.res_bus
+#     t = n.trafo.loc[idx]
+
+#     # Courants de base de chaque côté (kA) : I_base = S_n / (sqrt(3) * V_n)
+#     I_base_hv = t.sn_mva / (np.sqrt(3) * t.vn_hv_kv)
+#     I_base_lv = t.sn_mva / (np.sqrt(3) * t.vn_lv_kv)
+
+#     I_hv = rt.at[idx, "i_hv_ka"]
+#     I_lv = rt.at[idx, "i_lv_ka"]
+
+#     return {
+#         "shift (°)": shift,
+#         "converged": True,
+#         "P_hv N6N104 (MW)": rt.at[idx, "p_hv_mw"],
+#         "Q_hv N6N104 (Mvar)": rt.at[idx, "q_hv_mvar"],
+#         "P_lv N6N104 (MW)": rt.at[idx, "p_lv_mw"],
+#         "Q_lv N6N104 (Mvar)": rt.at[idx, "q_lv_mvar"],
+#         "I_hv N6N104 (kA)": I_hv,
+#         "I_lv N6N104 (kA)": I_lv,
+#         "I_hv N6N104 (pu)": I_hv / I_base_hv,
+#         "I_lv N6N104 (pu)": I_lv / I_base_lv,
+#         "Loading N6N104 (%)": rt.at[idx, "loading_percent"],
+#         "Max loading 380/150 trafos (%)": rt.loc[trafos_380_150, "loading_percent"].max(),
+#         "Max loading lines (%)": rl.loading_percent.max(),
+#         # "Vmin (pu)": rb.vm_pu.min(),
+#         # "Vmax (pu)": rb.vm_pu.max(),
+#         # "Angle N6 (°)": rb.at[hv, "va_degree"],
+#         # "Angle N104 (°)": rb.at[lv, "va_degree"],
+#         # "Pertes trafos (MW)": rt.pl_mw.sum(),
+#         # "Pertes lignes (MW)": rl.pl_mw.sum(),
+#         # "Pertes totales (MW)": rt.pl_mw.sum() + rl.pl_mw.sum(),
+#     }
+
+# # 0° et -30° ; ajoute des angles intermédiaires pour voir la tendance
+# angles = [0, -5, -10, -15, -30]
+# df = pd.DataFrame([run_case(a) for a in angles]).set_index("shift (°)")
+
+# pd.set_option("display.width", 250)
+# pd.set_option("display.float_format", "{:.3f}".format)
+# print(df.T)          # transposé : une colonne par angle, plus lisible
+
+
+# import pandas as pd
+# kw = dict(run_control=True, calculate_voltage_angles=True, init="dc", max_iteration=50)
+
+# idx = net.trafo.index[net.trafo.name == "N6N104"][0]
+
+# rows = []
+# for ang in [0, 5, 10, 15, 30, 90, 93, 330, 340, 350, 360]:   # 330 = Yd11, à 94 ne converge pas
+#     net.trafo.loc[5, "shift_degree"] = ang
+#     try:
+#         pp.runpp(net, **kw)
+#         rows.append(dict(shift=ang,
+#                          P_T5=net.res_trafo.at[5, "p_hv_mw"],
+#                          Q_T5=net.res_trafo.at[5, "q_hv_mvar"],
+#                          load_T5=net.res_trafo.at[5, "loading_percent"],
+#                          load_T2=net.res_trafo.at[2, "loading_percent"],
+#                          Vmin=net.res_bus.vm_pu.min()))
+#     except pp.LoadflowNotConverged:
+#         rows.append(dict(shift=ang, P_T5="no conv."))
+# print(pd.DataFrame(rows))
+
+
+
+
+
+
+
+
+
+
+
+
+# net.trafo.loc[5, "shift_degree"] = 0
+
+# import pandapower as pp
+# import pandas as pd
+# import copy
+
+# # Find transformer N3-N101
+# idx = net.trafo.index[net.trafo.name == "N3N101"][0]
+
+
+
+# # Initial tap position
+# tap_initial = int(net.trafo.at[idx, "tap_pos"])
+
+# # Test tap positions: +/- 10% around initial position
+# tap_positions = range(tap_initial - 10, tap_initial + 11)
+
+# results = []
+
+# for tap in tap_positions:
+
+#     # Copy the original network
+#     net_test = copy.deepcopy(net)
+
+#     # Modify the tap position
+#     net_test.trafo.at[idx, "tap_pos"] = tap
+
+#     # Run power flow
+#     try:
+#         pp.runpp(net_test)
+
+#         # Get transformer results
+#         P_hv = net_test.res_trafo.at[idx, "p_hv_mw"]
+#         Q_hv = net_test.res_trafo.at[idx, "q_hv_mvar"]
+#         P_lv = net_test.res_trafo.at[idx, "p_lv_mw"]
+#         Q_lv = net_test.res_trafo.at[idx, "q_lv_mvar"]
+
+#         # Get bus voltage magnitudes
+#         V_N3 = net_test.res_bus.at[
+#             net_test.trafo.at[idx, "hv_bus"], "vm_pu"
+#         ]
+#         V_N101 = net_test.res_bus.at[
+#             net_test.trafo.at[idx, "lv_bus"], "vm_pu"
+#         ]
+
+#         results.append({
+#             "tap_pos": tap,
+#             "P_hv_MW": P_hv,
+#             "Q_hv_Mvar": Q_hv,
+#             "P_lv_MW": P_lv,
+#             "Q_lv_Mvar": Q_lv,
+#             "V_N3_pu": V_N3,
+#             "V_N101_pu": V_N101
+#         })
+
+#     except pp.LoadflowNotConverged:
+#         results.append({
+#             "tap_pos": tap,
+#             "P_hv_MW": None,
+#             "Q_hv_Mvar": None,
+#             "P_lv_MW": None,
+#             "Q_lv_Mvar": None,
+#             "V_N3_pu": None,
+#             "V_N101_pu": None
+#         })
+
+# # Display results
+# df_results = pd.DataFrame(results)
+
+# print(df_results.to_string(index=False))
