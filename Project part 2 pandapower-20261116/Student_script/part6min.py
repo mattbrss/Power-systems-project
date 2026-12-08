@@ -166,26 +166,6 @@ pp.runpp(base.net, run_control=True)
 net.trafo["tap_pos"] = base.net.trafo["tap_pos"].copy()
 
 if __name__ == "__main__":
-    # print(net.res_bus[(net.res_bus.vm_pu < 0.95) | (net.res_bus.vm_pu > 1.1)][["vm_pu"]])
-
-    # Test 1 : relâcher les limites de tension des nœuds
-    # net.bus["min_vm_pu"] = 0.80
-    # net.bus["max_vm_pu"] = 1.20
-    # try:
-    #     pp.runopp(net, numba=False)
-    #     print("-> C'était une contrainte de TENSION (min_vm_pu / max_vm_pu) !")
-    # except Exception:
-    #     print("-> Ce n'est pas uniquement la tension.")
-
-    # Test 2 : relâcher aussi les limites de charge des lignes et transformateurs
-    # net.line["max_loading_percent"] = 999.0
-    # net.trafo["max_loading_percent"] = 999.0
-    # try:
-    #     pp.runopp(net, numba=False)
-    #     print("-> C'était une contrainte de SURCHARGE (ligne ou transfo) !")
-    # except Exception:
-    #     print("-> Problème de bornes P/Q ou de coût.")
-
     pp.runopp(net)
 
     # Production de chaque générateur
