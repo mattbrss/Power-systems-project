@@ -186,21 +186,73 @@ print(f"Puissance reactive maximale de G1 : {Q_max*S_b:.3f} [MVAr] et Puissance 
 
 # Question 2
 pp.runpp(net,enforce_q_lims=True)
-plot.pf_res_plotly(net) # Ref
 
 V_ref = net.gen.loc[G2,"vm_pu"]
-delta_v = 0.05
-net.gen.loc[G2,"vm_pu"] += delta_v
-pp.runpp(net,enforce_q_lims=True)
-plot.pf_res_plotly(net) # + delta_v
+max_delta_v = 0.07 # max delta_v = 0.07 si plus grand la partie -delta_v ne converge pas
 
-net.gen.loc[G2,"vm_pu"] = V_ref
-net.gen.loc[G2,"vm_pu"] -= delta_v
-pp.runpp(net,enforce_q_lims=True)
-plot.pf_res_plotly(net) # - delta_v
+import pandas as pd
+kw = dict(enforce_q_lims=True, calculate_voltage_angles=True, init="dc", max_iteration=50)
 
-net.gen.loc[G2,"vm_pu"] = V_ref
-pp.runpp(net,enforce_q_lims=True)
+pd.set_option("display.max_columns", None)
+pd.set_option("display.width", 1000)
+
+
+def tableau_generateurs(net):
+    lignes = []
+
+    if not net.gen.empty and not net.res_gen.empty:
+        df_gen = pd.DataFrame({
+            "nom": net.gen["name"],
+            "bus": net.gen["bus"],
+            "p_mw": net.res_gen["p_mw"],
+            "q_mvar": net.res_gen["q_mvar"],
+            "vm_pu": net.res_bus.loc[net.gen["bus"], "vm_pu"].values,
+            "va_degree": net.res_bus.loc[net.gen["bus"], "va_degree"].values,
+        })
+        lignes.append(df_gen)
+
+    if not lignes:
+        return pd.DataFrame()
+
+    return pd.concat(lignes, ignore_index=True)
+
+P_G6 = []
+V_ph_G2 = []
+V_ang_G2 = []
+Q_G2 = []
+
+V = np.zeros((8,5))
+V_a = np.zeros((8,5))
+Q_G = np.zeros((8,5))
+i = 0
+for delta_v in [-max_delta_v,-max_delta_v/2,0,max_delta_v/2,max_delta_v]:  
+    net.gen.loc[G2,"vm_pu"] = V_ref + delta_v
+    V_ph_G2.append(net.gen.loc[G2,"vm_pu"])
+    
+    try:
+        pp.runpp(net, **kw)
+        df_res = tableau_generateurs(net)
+        V[:,i] = df_res["vm_pu"]
+        V_a[:,i] = df_res["va_degree"]
+        Q_G[:,i] = df_res["q_mvar"]
+        P_G6.append(df_res.loc[5,"p_mw"])
+        V_ang_G2.append(df_res.loc[1,"va_degree"])
+        Q_G2.append(df_res.loc[1,"q_mvar"])
+        print(df_res)
+        print("\n")
+    except pp.LoadflowNotConverged:
+        print("Did not Converged")
+    i+= 1
+
+import matplotlib.pyplot as plt
+#for n in range(8):    
+    #plt.plot(V_ph_G2,V_a[n,:], label = net.gen.loc[n,"name"])
+plt.plot(V_ph_G2,P_G6)
+plt.xlabel("$|V_{G2}|$ [pu]")
+plt.ylabel("$P_{G6}$ [MW]")
+plt.legend()
+plt.grid()    
+plt.show()
 
 # Question 3
 P_tot = net.load["p_mw"].sum()
@@ -218,3 +270,16 @@ p_f_ideal = P_tot/(np.sqrt(P_tot**2 + Q_ideal**2))
 p_f = P_tot/(np.sqrt(P_tot**2 + Q_tot**2))
 
 print(f"Facteur de puissance du système total : {p_f_ideal:.5f} [/] et Facteur de puissance du système sans les shunt des bus à 150kV: {p_f:.5f} [/]")
+
+pp.runpp(net,enforce_q_lims=True)
+df_res = tableau_generateurs(net)
+P_G6_3 = df_res.loc[5,"p_mw"]
+Q_noshunt = df_res["q_mvar"]
+print(f"Puissance du générateur slack : {P_G6_3 :.5f}")
+print(Q_noshunt)
+
+P_tot = net.load["p_mw"].sum()
+Q_tot = net.load["q_mvar"].sum()
+Q_tot += active_shunts["q_mvar"].sum()
+p_f = P_tot/(np.sqrt(P_tot**2 + Q_tot**2))
+print(f"Nouveau pf :{p_f:.5f}")
