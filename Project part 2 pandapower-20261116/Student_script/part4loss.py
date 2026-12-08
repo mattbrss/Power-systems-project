@@ -149,10 +149,10 @@ ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,17, 1.01,1.021, or
 ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,18, 1.01,1.021, order = 0)
 
 ###################################################
-# Méthode: On ajoute une source et une charge. On veut que la source fournisse la charge demander plus les pertes.
+# Méthode: On ajoute une charge et on fait varier une source. On veut que la source fournisse la charge demander plus les pertes.
 # On calcul donc les pertes à l'état de réf (le script fournit) et la puissance que fournit le slack node,
 # puis on augment la puissance du générateur jusqu'à ce que le slack node retrouve son état initial, c'est à dire
-# quand le générateur compense aussi les pertes dû au lignes et au transformateurs
+# quand le générateur compense aussi les pertes dûes aux lignes et aux transformateurs
 ###################################################
 
 pp.runpp(net, enforce_q_lims=False)  
