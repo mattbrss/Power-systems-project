@@ -178,6 +178,7 @@ U_nom = 1 # [pu]
 I_nom = S_n/U_nom # [pu] = I_max
 U = net.gen.loc[G1,"vm_pu"] # [pu]
 E_0_max = (X_s/U_nom)*np.sqrt(P_n**2 + (Q_n + (U_nom**2)/X_s)**2)
+print(f"Electromotive force : {E_0_max:.5f} [pu]")
 Q_S_max = np.sqrt((U*I_nom)**2 - P**2)
 Q_R_max = np.sqrt(((E_0_max*U)/X_s)**2 - P**2) - (U**2)/X_s
 Q_max = np.min((Q_S_max,Q_R_max)) # we take the minimal value to ensure that the two conditions are met
@@ -244,12 +245,16 @@ for delta_v in [-max_delta_v,-max_delta_v/2,0,max_delta_v/2,max_delta_v]:
         print("Did not Converged")
     i+= 1
 
+def E_0(V,V_a): return (P*X_s)/(V*np.sin(V_a))
+np.vectorize(E_0)
+E_G2 = E_0(V[1,:],V_a[1,:])
+
 import matplotlib.pyplot as plt
 #for n in range(8):    
     #plt.plot(V_ph_G2,V_a[n,:], label = net.gen.loc[n,"name"])
-plt.plot(V_ph_G2,P_G6)
+plt.plot(V_ph_G2,Q_G2)
 plt.xlabel("$|V_{G2}|$ [pu]")
-plt.ylabel("$P_{G6}$ [MW]")
+plt.ylabel("$E_{0_{G2}}$ [pu]")
 plt.legend()
 plt.grid()    
 plt.show()

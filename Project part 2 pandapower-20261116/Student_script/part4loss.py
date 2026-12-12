@@ -41,7 +41,7 @@ N12 = pp.create_bus(net, vn_kv=380.0, name="N12", in_service=True, max_vm_pu=vma
 N6 = pp.create_bus(net, vn_kv=380.0, name="N6", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (1.5,-1))
 N4 = pp.create_bus(net, vn_kv=380.0, name="N4", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (2.5,2))
 N7 = pp.create_bus(net, vn_kv=380.0, name="N7", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (4.5,-1))
-N1 = pp.create_bus(net, vn_kv=380.0, name="N1", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (2.5,3))
+N1 = pp.create_bus(net, vn_kv=380.0, name="N1", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (3.5,3))
 N2 = pp.create_bus(net, vn_kv=380.0, name="N2", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (8,2))
 N3 = pp.create_bus(net, vn_kv=380.0, name="N3", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (0.5,2))
 N5 = pp.create_bus(net, vn_kv=380.0, name="N5", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (6,2))
@@ -155,7 +155,10 @@ ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,18, 1.01,1.021, or
 # quand le générateur compense aussi les pertes dûes aux lignes et aux transformateurs
 ###################################################
 
-pp.runpp(net, enforce_q_lims=False)  
+pp.runpp(net, enforce_q_lims=False)
+#plot.pf_res_plotly(net)  
+res_line_0 = net.res_line.copy() # Q 4.2
+res_trafo_0 = net.res_trafo.copy()
 
 p_G8_init = net.res_gen.loc[G8, "p_mw"]
 p_slack_init = net.res_gen.loc[G6, "p_mw"]
@@ -204,6 +207,135 @@ else:
 p_G8_final = net.res_gen.loc[G8, "p_mw"]
 p_loss_final = net.res_line["pl_mw"].sum() + net.res_trafo["pl_mw"].sum()
 
+res_line_1 = net.res_line.copy()
+res_trafo_1 = net.res_trafo.copy()
+
 print(f"Puissance active finale de G8 : {p_G8_final:.3f} MW (augmentation : +{p_G8_final - p_G8_init:.3f} MW)")
 print(f"Pertes actives additionnelles   : +{p_loss_final - p_loss_init:.3f} MW")
 print(f"Puissance reactive de G8 à la fin : {net.res_gen.loc[G8,"q_mvar"]} MVAr")
+#plot.pf_res_plotly(net)
+
+# --- 1. LIGNES ---
+dp_from = res_line_1['p_from_mw'] - res_line_0['p_from_mw']
+dp_to = res_line_1['p_to_mw'] - res_line_0['p_to_mw']
+
+for idx, line in net.line.iterrows():
+    u, v = line['from_bus'], line['to_bus']
+    if dp_from[idx] > 0.05:
+        print(f"Ligne {idx} : {net.bus.loc[u,'name']} -> {net.bus.loc[v,'name']} | ΔP arrivant = {-dp_to[idx]:.2f} MW")
+    elif dp_to[idx] > 0.05:
+        print(f"Ligne {idx} : {net.bus.loc[v,'name']} -> {net.bus.loc[u,'name']} | ΔP arrivant = {-dp_from[idx]:.2f} MW")
+
+# --- 2. TRANSFORMATEURS (2 enroulements) ---
+dp_hv = res_trafo_1['p_hv_mw'] - res_trafo_0['p_hv_mw']
+dp_lv = res_trafo_1['p_lv_mw'] - res_trafo_0['p_lv_mw']
+
+for idx, trafo in net.trafo.iterrows():
+    hv, lv = trafo['hv_bus'], trafo['lv_bus']
+    
+    # Flux supplémentaire de la Haute Tension (hv) vers la Basse Tension (lv)
+    if dp_hv[idx] > 0.05:
+        p_arriving = -dp_lv[idx]
+        print(f"Transfo {idx} : {net.bus.loc[hv, 'name']} -> {net.bus.loc[lv, 'name']} | ΔP arrivant = {p_arriving:.2f} MW")
+        
+    # Flux supplémentaire de la Basse Tension (lv) vers la Haute Tension (hv)
+    elif dp_lv[idx] > 0.05:
+        p_arriving = -dp_hv[idx]
+        print(f"Transfo {idx} : {net.bus.loc[lv, 'name']} -> {net.bus.loc[hv, 'name']} | ΔP arrivant = {p_arriving:.2f} MW")
+
+import networkx as nx
+import matplotlib.pyplot as plt
+import json
+from collections import defaultdict
+
+G = nx.MultiDiGraph()
+pos = {}
+
+def ajouter_flux(u_idx, v_idx, p_mw):
+    u = net.bus.loc[u_idx, 'name']
+    v = net.bus.loc[v_idx, 'name']
+    
+    # Enregistrement des coordonnées (x, y) depuis bus_geodata
+    if u not in pos:
+        x, y = json.loads(net.bus.loc[u_idx, 'geo'])['coordinates']
+        pos[u] = (x,y)
+    if v not in pos:
+        x, y = json.loads(net.bus.loc[v_idx, 'geo'])['coordinates']
+        pos[v] = (x,y)
+        
+    G.add_edge(u, v, weight=p_mw)
+
+# --- Lignes ---
+for idx, line in net.line.iterrows():
+    u, v = line['from_bus'], line['to_bus']
+    if dp_from[idx] > 0.05 and -dp_to[idx] > 0.05:
+        ajouter_flux(u, v, -dp_to[idx])
+    elif dp_to[idx] > 0.05 and -dp_from[idx] > 0.05:
+        ajouter_flux(v, u, -dp_from[idx])
+
+# --- Transformateurs ---
+for idx, trafo in net.trafo.iterrows():
+    hv, lv = trafo['hv_bus'], trafo['lv_bus']
+    if dp_hv[idx] > 0.05 and -dp_lv[idx] > 0.05:
+        ajouter_flux(hv, lv, -dp_lv[idx])
+    elif dp_lv[idx] > 0.05 and -dp_hv[idx] > 0.05:
+        ajouter_flux(lv, hv, -dp_hv[idx])
+
+# --- Affichage ---
+fig, ax = plt.subplots(figsize=(13, 10))
+nx.draw_networkx_nodes(G, pos, node_color='lightblue', node_size=500, ax=ax)
+nx.draw_networkx_labels(G, pos, font_weight='bold', font_size=10, ax=ax)
+#nx.draw(G, pos, with_labels=True, node_color='lightblue', 
+#        node_size=150, font_weight='bold', arrows=True, arrowsize=15)
+
+# Regrouper toutes les arêtes par paire de nœuds (sans tenir compte du sens)
+paires = defaultdict(list)
+for u, v, k, data in G.edges(keys=True, data=True):
+    cle_paire = tuple(sorted((u, v)))  # ('N1', 'N4') quel que soit le sens
+    paires[cle_paire].append((u, v, k, data))
+
+courbures = {
+    1: [0.0],                # 1 ligne  -> droite
+    2: [-0.15, 0.15],        # 2 lignes -> courbées à gauche et à droite
+    3: [-0.25, 0.0, 0.25],   # 3 lignes -> gauche, centre, droite
+}
+
+# Dessiner chaque groupe avec des courbures bien séparées
+for cle_paire, aretes in paires.items():
+    nb = len(aretes)
+    rads = courbures.get(nb, [0.15 * (i - (nb - 1) / 2) for i in range(nb)])
+    
+    for i, (u, v, k, data) in enumerate(aretes):
+        rad = rads[i]
+        
+        # Si la flèche va dans le sens inverse de cle_paire, on inverse le signe de rad
+        # pour que la courbe reste bien dans son couloir dédié
+        if (u, v) != cle_paire:
+            rad = -rad
+
+        style_courbe = f"arc3,rad={rad}"
+
+        nx.draw_networkx_edges(
+            G, pos,
+            edgelist=[(u, v)],
+            connectionstyle=style_courbe,
+            arrows=True,
+            arrowsize=15,
+            node_size=600,
+            ax=ax
+        )
+
+        nx.draw_networkx_edge_labels(
+            G, pos,
+            edge_labels={(u, v): f"{data['weight']:.2f} MW"},
+            connectionstyle=style_courbe,
+            font_color='red',
+            font_size=6,
+            ax=ax
+        )
+
+plt.title("Transit de puissance supplémentaire (ΔP)")
+plt.axis('equal')  # Préserve les proportions géographiques du réseau
+plt.axis('off')
+plt.tight_layout()
+plt.show()

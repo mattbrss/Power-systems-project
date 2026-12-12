@@ -58,11 +58,11 @@ def afficher_reseau_local(net, titre="Topologie et résultats du réseau"):
     ax.add_collection(gen_patches)
     ax.add_collection(gen_lines)
 
-    load_patches, load_lines = plot.create_load_collection(
-        net, size=0.16, color="crimson", orientation=3.14159, zorder=4
-    )
-    ax.add_collection(load_patches)
-    ax.add_collection(load_lines)
+    #load_patches, load_lines = plot.create_load_collection(
+    #    net, size=0.16, color="crimson", orientation=3.14159, zorder=4
+    #)
+    #ax.add_collection(load_patches)
+    #ax.add_collection(load_lines)
 
     # 4. Nœuds / Bus (colorés selon leur niveau de tension nominal)
     couleurs_tension = {380.0: "#1f77b4", 150.0: "#ff7f0e", 20.0: "#2ca02c", 15.0: "#d62728"}
@@ -73,21 +73,21 @@ def afficher_reseau_local(net, titre="Topologie et résultats du réseau"):
     ax.add_collection(bc)
 
     # 5. Étiquettes textuelles : Noms des bus + valeurs V (si résolu)
-    # for idx, row in net.bus.iterrows():
-    #     x, y = _get_bus_xy(net, idx)
-    #     if has_results and idx in net.res_bus.index:
-    #         vm = net.res_bus.loc[idx, "vm_pu"]
-    #         label = f"{row['name']}\n({vm:.3f} pu)"
-    #     else:
-    #         label = f"{row['name']} ({int(row['vn_kv'])}kV)"
+    for idx, row in net.bus.iterrows():
+        x, y = _get_bus_xy(net, idx)
+        if has_results and idx in net.res_bus.index:
+            vm = net.res_bus.loc[idx, "vm_pu"]
+            label = f"{row['name']}\n({vm:.3f} pu)"
+        else:
+            label = f"{row['name']} ({int(row['vn_kv'])}kV)"
 
-    #     ax.text(
-    #         x, y + 0.14, label,
-    #         fontsize=8, fontweight="bold", color="#111111",
-    #         ha="center", va="bottom",
-    #         bbox=dict(boxstyle="round,pad=0.15", facecolor="white", alpha=0.75, edgecolor="none"),
-    #         zorder=6,
-    #     )
+        ax.text(
+            x, y + 0.14, label,
+            fontsize=8, fontweight="bold", color="#111111",
+            ha="center", va="bottom",
+            bbox=dict(boxstyle="round,pad=0.15", facecolor="white", alpha=0.75, edgecolor="none"),
+            zorder=6,
+        )
 
     # 6. Étiquettes textuelles : Noms et puissances des Générateurs
     for idx, row in net.gen.iterrows():
@@ -108,40 +108,40 @@ def afficher_reseau_local(net, titre="Topologie et résultats du réseau"):
         )
 
     # 7. Étiquettes textuelles : Noms et puissances des Charges
-    for idx, row in net.load.iterrows():
-        x, y = _get_bus_xy(net, row["bus"])
-        if has_results and idx in net.res_load.index:
-            p = net.res_load.loc[idx, "p_mw"]
-            label = f"LOAD {row['name']}: {p:.0f} MW"
-        else:
-            label = f"LOAD {row['name']}: {row['p_mw']:.0f} MW"
+    #for idx, row in net.load.iterrows():
+    #    x, y = _get_bus_xy(net, row["bus"])
+    #    if has_results and idx in net.res_load.index:
+    #        p = net.res_load.loc[idx, "p_mw"]
+    #        label = f"LOAD {row['name']}: {p:.0f} MW"
+    #    else:
+    #        label = f"LOAD {row['name']}: {row['p_mw']:.0f} MW"
 
-        ax.text(
-            x, y - 0.26, label,
-            fontsize=7, color="darkred",
-            ha="center", va="top",
-            bbox=dict(boxstyle="round,pad=0.12", facecolor="#ffebee", alpha=0.85, edgecolor="crimson"),
-            zorder=7,
-        )
+    #    ax.text(
+    #        x, y - 0.26, label,
+    #        fontsize=7, color="darkred",
+    #        ha="center", va="top",
+    #        bbox=dict(boxstyle="round,pad=0.12", facecolor="#ffebee", alpha=0.85, edgecolor="crimson"),
+    #        zorder=7,
+    #    )
 
     # 8. Étiquettes des Transformateurs
-    for idx, row in net.trafo.iterrows():
-        x1, y1 = _get_bus_xy(net, row["hv_bus"])
-        x2, y2 = _get_bus_xy(net, row["lv_bus"])
-        xm, ym = (x1 + x2) / 2, (y1 + y2) / 2
-        if has_results and idx in net.res_trafo.index:
-            ld = net.res_trafo.loc[idx, "loading_percent"]
-            label = f"{row['name']}\n({ld:.0f}%)"
-        else:
-            label = f"{row['name']}"
+    #for idx, row in net.trafo.iterrows():
+    #    x1, y1 = _get_bus_xy(net, row["hv_bus"])
+    #    x2, y2 = _get_bus_xy(net, row["lv_bus"])
+    #    xm, ym = (x1 + x2) / 2, (y1 + y2) / 2
+    #    if has_results and idx in net.res_trafo.index:
+    #        ld = net.res_trafo.loc[idx, "loading_percent"]
+    #        label = f"{row['name']}\n({ld:.0f}%)"
+    #    else:
+    #        label = f"{row['name']}"
 
-        ax.text(
-            xm, ym, label,
-            fontsize=6.5, color="indigo",
-            ha="center", va="center",
-            bbox=dict(boxstyle="round,pad=0.1", facecolor="#f3e5f5", alpha=0.75, edgecolor="none"),
-            zorder=6,
-        )
+    #    ax.text(
+    #        xm, ym, label,
+    #        fontsize=6.5, color="indigo",
+    #        ha="center", va="center",
+    #        bbox=dict(boxstyle="round,pad=0.1", facecolor="#f3e5f5", alpha=0.75, edgecolor="none"),
+    #        zorder=6,
+    #    )
 
     # 9. Étiquettes des Lignes
     # for idx, row in net.line.iterrows():
