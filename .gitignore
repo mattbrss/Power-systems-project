@@ -4,3 +4,5 @@ __pycache__/
 
 # HTML files
 *.html
+part6brute.py
+part6simple.py

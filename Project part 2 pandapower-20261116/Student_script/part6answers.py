@@ -12,6 +12,7 @@ import part6gens as p6g
 from plot_network import afficher_reseau_local
 from pandapower.pypower.makeYbus import makeYbus
 import matplotlib.pyplot as plt
+from part6brute import find_best_permutation
 
 pd.set_option("display.width", 200)
 pd.set_option("display.max_columns", None)
@@ -171,22 +172,30 @@ df_631["cout_gen_eur_h"] = [
     params_63[i][1] * (df_631.loc[i, "p_mw"] - params_63[i][2]) ** 2 + params_63[i][3]
     for i in range(8)
 ]
+df_631["cout_min_eur_h"] = [p[3] for p in params_63]
 print(df_631.round(2))
 print("*x0_cible* is the target value of the generator, it's the minimum of the cost function.")
 print(f"\nTotal produit (6.3.1) : {df_631['p_mw'].sum():.2f} MW")
 print(f"Coût total (6.3.1)    : {net_gens.res_cost:.2f} €/h")
-# plot all cost functions and operating points
-plt.figure(figsize=(10, 6))
-x = np.linspace(0, 1000, 1000)
-for i, (name, a, x0, c) in enumerate(params_63):
-    y = a * (x - x0) ** 2 + c
-    plt.plot(x, y, label=name)
-    plt.scatter(df_631.loc[i, "p_mw"], df_631.loc[i, "cout_gen_eur_h"], color="red", zorder=5)
-plt.xlabel("Power (MW)")
-plt.ylabel("Cost (€/h)")
-plt.title("Generator Cost Functions")
-plt.legend()
-# plt.show()
+# plot all cost functions, their minimum and the operating points of the generators
+def plot_cost_functions(params, df):
+    """
+    Params:
+        params: list of tuples (name, a, x0, c) for each generator
+        df: dataframe with the results of the generators
+    """
+    plt.figure(figsize=(10, 6))
+    x = np.linspace(0, 1000, 1000)
+    for i, (name, a, x0, c) in enumerate(params):
+        y = a * (x - x0) ** 2 + c
+        plt.plot(x, y, label=name)
+        plt.scatter(df.loc[i, "p_mw"], df.loc[i, "cout_gen_eur_h"], color="red", zorder=5) # plot the operating point of the generator
+        plt.scatter(x0, c, color="green", zorder=5) # plot the minimum of the cost function
+    plt.xlabel("Power (MW)")
+    plt.ylabel("Cost (€/h)")
+    plt.title("Generator Cost Functions")
+    plt.legend()
+plot_cost_functions(params_63, df_631)
 
 print("\nANSWER: The total cost of the system is 185.73 €/h we produce 3527.40 MW which is 31.81MW more than the system that optimizes the losses (6.1.2). The results seem consistent because the generators with lower cost functions are producing more than the ones with higher cost functions even if they are further away from the load. The generators G4 and G5 are producing less than their target values because they have lower maximum power limits than their target values. The generators G1, G2, G3, G6, G7 and G8 are producing more than their target values because they have higher maximum power limits than their target values.")
 # 6.3.2. ---------------------------------------------
@@ -194,16 +203,16 @@ print("\n6.3.2. Find a better (not the best one, just a better one) agency of th
 net_gens_opt = copy.deepcopy(p6g.net)
 net_gens_opt.poly_cost.drop(net_gens_opt.poly_cost.index, inplace=True)
 
-# Réattribution des courbes f_Gi aux générateurs :
+# Réattribution logique des courbes f_Gi aux générateurs :
 attribution = {
-    0: params_63[0],  # M1  (Pmax=850)  <- f_G1 (x0=350, a=1.0e-3) -> atteignable !
-    1: params_63[1],  # M2  (Pmax=850)  <- f_G2 (x0=375, a=4.6e-4) -> atteignable !
-    2: params_63[2],  # M3  (Pmax=405)  <- f_G3 (x0=400, a=5.6e-4) -> atteignable !
-    3: params_63[6],  # M4  (Pmax=270)  <- f_G7 (x0=575, a=3.04e-5) -> plus faible courbure a !
-    4: params_63[3],  # M5  (Pmax=405)  <- f_G4 (x0=450, a=9.88e-5) -> 2e plus faible courbure a !
-    5: params_63[5],  # M6  (Pmax=850)  <- f_G6 (x0=550, a=2.81e-4) -> atteignable !
-    6: params_63[4],  # N12 (Pmax=5000) <- f_G5 (x0=500, a=2.80e-4) -> atteignable !
-    7: params_63[7],  # N14 (Pmax=2450) <- f_G8 (x0=600, a=5.56e-4) -> atteignable !
+    0: params_63[5],  # M1  (Pmax=850)  <- G6 
+    1: params_63[7],  # M2  (Pmax=850)  <- G8 
+    2: params_63[1],  # M3  (Pmax=405)  <- G2 
+    3: params_63[6],  # M4  (Pmax=270)  <- G7
+    4: params_63[0],  # M5  (Pmax=405)  <- G1
+    5: params_63[4],  # M6  (Pmax=850)  <- G5 
+    6: params_63[3],  # N12 (Pmax=5000) <- G4 
+    7: params_63[2],  # N14 (Pmax=2450) <- G3
 }
 
 for gen_idx, (_, a, x0, c) in attribution.items():
@@ -224,15 +233,21 @@ df_632["P_max"] = net_gens_opt.gen["max_p_mw"]
 df_632["courbe_attribuee"] = [attribution[i][0] for i in range(8)]
 df_632["x0_cible"] = [attribution[i][2] for i in range(8)]
 df_632["ecart_x0"] = df_632["p_mw"] - df_632["x0_cible"]
+df_632["cout_gen_eur_h"] = [
+    attribution[i][1] * (df_632.loc[i, "p_mw"] - attribution[i][2]) ** 2 + attribution[i][3]
+    for i in range(8)
+]
 
 print(df_632.round(2))
 print("*x0_cible* is the target value of the generator, it's the minimum of the cost function.")
 print(f"\nCoût total avant permutation (6.3.1) : {net_gens.res_cost:.2f} €/h")
 print(f"Coût total après permutation (6.3.2) : {net_gens_opt.res_cost:.2f} €/h")
 print(f"Économie réalisée                    : {net_gens.res_cost - net_gens_opt.res_cost:.2f} €/h")
-
+plot_cost_functions([attribution[i] for i in range(8)], df_632)
+plt.title("Generator Cost Functions (6.3.2, after permutation)")
+# plt.show()
 print("\nANSWER: The new total cost of the system is 183.35 €/h which is 2.38 €/h less than the previous cost of 185.73 €/h.")
-#afficher_reseau_local(net_opf, titre="Résultats OPF - Partie 6.1")
+afficher_reseau_local(net_opf, titre="Résultats OPF - Partie 6.1")
 #afficher_reseau_local(net_flex, titre="Résultats OPF - Partie 6.2")
 #afficher_reseau_local(net_gens, titre="Résultats OPF - Partie 6.3.1")
 #afficher_reseau_local(net_gens_opt, titre="Résultats OPF - Partie 6.3.2")

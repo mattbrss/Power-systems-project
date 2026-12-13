@@ -73,21 +73,21 @@ def afficher_reseau_local(net, titre="Topologie et résultats du réseau"):
     ax.add_collection(bc)
 
     # 5. Étiquettes textuelles : Noms des bus + valeurs V (si résolu)
-    # for idx, row in net.bus.iterrows():
-    #     x, y = _get_bus_xy(net, idx)
-    #     if has_results and idx in net.res_bus.index:
-    #         vm = net.res_bus.loc[idx, "vm_pu"]
-    #         label = f"{row['name']}\n({vm:.3f} pu)"
-    #     else:
-    #         label = f"{row['name']} ({int(row['vn_kv'])}kV)"
+    for idx, row in net.bus.iterrows():
+        x, y = _get_bus_xy(net, idx)
+        if has_results and idx in net.res_bus.index:
+            vm = net.res_bus.loc[idx, "vm_pu"]
+            label = f"{row['name']}\n({vm:.3f} pu)"
+        else:
+            label = f"{row['name']} ({int(row['vn_kv'])}kV)"
 
-    #     ax.text(
-    #         x, y + 0.14, label,
-    #         fontsize=8, fontweight="bold", color="#111111",
-    #         ha="center", va="bottom",
-    #         bbox=dict(boxstyle="round,pad=0.15", facecolor="white", alpha=0.75, edgecolor="none"),
-    #         zorder=6,
-    #     )
+        ax.text(
+            x, y + 0.14, label,
+            fontsize=8, fontweight="bold", color="#111111",
+            ha="center", va="bottom",
+            bbox=dict(boxstyle="round,pad=0.15", facecolor="white", alpha=0.75, edgecolor="none"),
+            zorder=6,
+        )
 
     # 6. Étiquettes textuelles : Noms et puissances des Générateurs
     for idx, row in net.gen.iterrows():
