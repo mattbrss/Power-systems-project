@@ -190,25 +190,25 @@ I6_pu = I6/I_B
 P_line_6 = net.res_line.at[idx_line, "p_from_mw"]
 Q_line_6 = net.res_line.at[idx_line, "q_from_mvar"]
 
-# print("=== Question 1.1 ===")
+print("=== Question 1.1 ===")
 
-# print("--- Données ---")
-# print(f"U6 = {U6:.5f} pu ∠ {theta6:.4f}°")
-# print(f"U9 = {U9:.5f} pu ∠ {theta9:.4f}°")
+print("--- Données ---")
+print(f"U6 = {U6:.5f} pu ∠ {theta6:.4f}°")
+print(f"U9 = {U9:.5f} pu ∠ {theta9:.4f}°")
 
-# print("--- Vérification ---")
-# print(f"Z = {Z} Ω")
-# print(f"Z_pu = {Z_pu:.6f} pu")
-# print(f"Y = {Y} S")
-# print(f"Y_pu = {Y_pu} pu")
-# print(f"|I6| = {I6:.3f} kA")
-# print(f"|I6| = {I6_pu:.3f} pu")
+print("--- Vérification ---")
+print(f"Z = {Z} Ω")
+print(f"Z_pu = {Z_pu:.6f} pu")
+print(f"Y = {Y} S")
+print(f"Y_pu = {Y_pu} pu")
+print(f"|I6| = {I6:.3f} kA")
+print(f"|I6| = {I6_pu:.3f} pu")
 
-# print("--- Réponse ---")
-# print(f"P6 = {P_line_6:.3f} MW")
-# print(f"Q6 = {Q_line_6:.3f} MVAr")
+print("--- Réponse ---")
+print(f"P6 = {P_line_6:.3f} MW")
+print(f"Q6 = {Q_line_6:.3f} MVAr")
 
-# print("\n")
+print("\n")
 
 # --- Question 1.2 ---
 
@@ -218,22 +218,22 @@ Q_line_9 = net.res_line.at[idx_line, "q_to_mvar"]
 I9 = net.res_line.at[idx_line, "i_to_ka"]
 I9_pu = I9/I_B
 
-P_balance = net.res_trafo.at[idx_line, "pl_mw"]
-Q_balance = net.res_trafo.at[idx_line, "ql_mvar"]
+P_balance = net.res_line.at[idx_line, "pl_mw"]
+Q_balance = net.res_line.at[idx_line, "ql_mvar"]
 
-# print("=== Question 1.2 ===")
+print("=== Question 1.2 ===")
 
-# print("--- Vérification ---")
-# print(f"|I9| = {I9:.3f} kA")
-# print(f"|I9| = {I9_pu:.3f} pu")
-# print(f"P9 = {P_line_9:.3f} MW")
-# print(f"Q9 = {Q_line_9:.3f} MVAr")
+print("--- Vérification ---")
+print(f"|I9| = {I9:.3f} kA")
+print(f"|I9| = {I9_pu:.3f} pu")
+print(f"P9 = {P_line_9:.3f} MW")
+print(f"Q9 = {Q_line_9:.3f} MVAr")
 
-# print("--- Réponse ---")
-# print(f"P_balance = {P_line_6 + P_line_9:.3f} MW")
-# print(f"Q_balance = {Q_line_6 + Q_line_9:.3f} MVar")
+print("--- Réponse ---")
+print(f"P_balance = {P_line_6 + P_line_9:.3f} MW")
+print(f"Q_balance = {Q_line_6 + Q_line_9:.3f} MVar")
 
-# print("\n")
+print("\n")
 
 # --- Question 1.3 ---
 
@@ -246,15 +246,15 @@ Un = net.bus.at[N6, "vn_kv"]
 
 Sn = (np.abs(Un))**2/(np.conj(Zc))
 
-# print("=== Question 1.3 ===")
+print("=== Question 1.3 ===")
 
-# print("--- Vérification ---")
-# print(f"Zc = {Zc:.3f}")
+print("--- Vérification ---")
+print(f"Zc = {Zc:.3f}")
 
-# print("--- Résultats ---")
-# print(f"Sn = {Sn:.3f} [MVA]")
-# print(f"Sn = {np.abs(Sn):.3f} [MVA] ∠ {np.angle(Sn, deg=True):.4f}°")
-# print("\n")
+print("--- Résultats ---")
+print(f"Sn = {Sn:.3f} [MVA]")
+print(f"Sn = {np.abs(Sn):.3f} [MVA] ∠ {np.angle(Sn, deg=True):.4f}°")
+print("\n")
 
 # --- Question 1.4 ---
 
@@ -262,15 +262,15 @@ I_max = net.line.at[idx_line, "max_i_ka"]
 
 loading = net.res_line.at[idx_line, "loading_percent"]
 
-# print("=== Question 1.4 ===")
+print("=== Question 1.4 ===")
 
-# print("--- Données ---")
-# print(f"|I_max| = {I_max:.3f} kA")
+print("--- Données ---")
+print(f"|I_max| = {I_max:.3f} kA")
 
-# print("--- Réponse ---")
-# print(f"Loading = {loading:.3f} %")
+print("--- Réponse ---")
+print(f"Loading = {loading:.3f} %")
 
-# print("\n")
+print("\n")
 
 # --- Question 1.5 --- 
 
@@ -297,25 +297,25 @@ I5_pu = I5/I_B
 P_transfo_5 = net.res_trafo.at[idx, "p_hv_mw"]
 Q_transfo_5 = net.res_trafo.at[idx, "q_hv_mvar"]
 
-# print("=== Question 1.5 ===")
+print("=== Question 1.5 ===")
 
-# print("--- Données ---")
-# print(f"U_B5 =  {U_B5:.3f} kV")
-# print(f"U_B106 =  {U_B106:.3f} kV")
-# print(f"S_B =  {S_B:.3f} MVA")
-# print(f"U5 = {U5:.5f} pu ∠ {theta5:.4f}°")
-# print(f"U106 = {U106:.5f} pu ∠ {theta106:.4f}°")
-# print(f"vk =  {vk:.3f} %")
-# print(f"vkr =  {vkr:.3f} %")
-# print(f"n_tap =  {n_tap:.3f}")
+print("--- Données ---")
+print(f"U_B5 =  {U_B5:.3f} kV")
+print(f"U_B106 =  {U_B106:.3f} kV")
+print(f"S_B =  {S_B:.3f} MVA")
+print(f"U5 = {U5:.5f} pu ∠ {theta5:.4f}°")
+print(f"U106 = {U106:.5f} pu ∠ {theta106:.4f}°")
+print(f"vk =  {vk:.3f} %")
+print(f"vkr =  {vkr:.3f} %")
+print(f"n_tap =  {n_tap:.3f}")
 
-# print("--- Vérification ---")
-# print(f"|I5| = {I5:.3f} kA")
-# print(f"|I5| = {I5_pu:.3f} pu")
+print("--- Vérification ---")
+print(f"|I5| = {I5:.3f} kA")
+print(f"|I5| = {I5_pu:.3f} pu")
 
-# print("--- Réponse ---")
-# print(f"P5 = {P_transfo_5:.3f} MW")
-# print(f"Q5 = {Q_transfo_5:.3f} MVAr")
+print("--- Réponse ---")
+print(f"P5 = {P_transfo_5:.3f} MW")
+print(f"Q5 = {Q_transfo_5:.3f} MVAr")
 
 # print("\n")
 
@@ -326,17 +326,17 @@ Q_transfo_106 = net.res_trafo.at[idx, "q_lv_mvar"]
 P_balance = net.res_trafo.at[idx, "pl_mw"]
 Q_balance = net.res_trafo.at[idx, "ql_mvar"]
 
-# print("=== Question 1.6 ===")
+print("=== Question 1.6 ===")
 
-# print("--- Vérification ---")
-# print(f"P106 = {P_transfo_106:.3f} MW")
-# print(f"Q106 = {Q_transfo_106:.3f} MVAr")
+print("--- Vérification ---")
+print(f"P106 = {P_transfo_106:.3f} MW")
+print(f"Q106 = {Q_transfo_106:.3f} MVAr")
 
-# print("--- Réponse ---")
-# print(f"P_balance = {P_balance:.3f} MW")
-# print(f"Q_balance = {Q_balance:.3f} MVAr")
+print("--- Réponse ---")
+print(f"P_balance = {P_balance:.3f} MW")
+print(f"Q_balance = {Q_balance:.3f} MVAr")
 
-# print("\n")
+print("\n")
 
 loading = net.res_trafo.at[idx, "loading_percent"]
 
@@ -361,15 +361,15 @@ Q_shunt = net.shunt.at[idx_shunt, "q_mvar"]
 cos_phi_without = P_load/np.sqrt(P_load**2+Q_load**2)
 cos_phi_with = P_load/np.sqrt(P_load**2+(Q_load+Q_shunt)**2)
 
-# print("=== Question 1.8 ===")
+print("=== Question 1.8 ===")
 
-# print("--- Données ---")
-# print(f"P_load = {P_load:.3f} MW")
-# print(f"Q_load = {Q_load:.3f} MVAr")
-# print(f"Q_shunt = {Q_shunt:.3f} MVAr")
+print("--- Données ---")
+print(f"P_load = {P_load:.3f} MW")
+print(f"Q_load = {Q_load:.3f} MVAr")
+print(f"Q_shunt = {Q_shunt:.3f} MVAr")
 
-# print("--- Réponse ---")
-# print(f"cos φ without = {cos_phi_without:.3f}")
-# print(f"cos φ with = {cos_phi_with:.3f}")
+print("--- Réponse ---")
+print(f"cos φ without = {cos_phi_without:.3f}")
+print(f"cos φ with = {cos_phi_with:.3f}")
 
-# print("\n")
+print("\n")
