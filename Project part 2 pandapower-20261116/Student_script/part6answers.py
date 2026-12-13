@@ -12,7 +12,7 @@ import part6gens as p6g
 from plot_network import afficher_reseau_local
 from pandapower.pypower.makeYbus import makeYbus
 import matplotlib.pyplot as plt
-from part6brute import find_best_permutation
+#from part6brute import find_best_permutation
 
 pd.set_option("display.width", 200)
 pd.set_option("display.max_columns", None)
