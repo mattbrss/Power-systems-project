@@ -114,9 +114,7 @@ pp.create_transformer_from_parameters(net, hv_bus=N3, lv_bus=N101, sn_mva=550.0,
 pp.create_transformer_from_parameters(net, hv_bus=N7, lv_bus=N105, sn_mva=550.0, name='N7N105', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=150.0, vkr_percent=0.26, vk_percent=22.621494203522456, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=7,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
 pp.create_transformer_from_parameters(net, hv_bus=N4, lv_bus=N102, sn_mva=550.0, name='N4N102', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=150.0, vkr_percent=0.416, vk_percent=24.542525888750735, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=14,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
 pp.create_transformer_from_parameters(net, hv_bus=N5, lv_bus=N106, sn_mva=550.0, name='N5N106', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=150.0, vkr_percent=0.151, vk_percent=11.596983099065032, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=6,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
-
-pp.create_transformer_from_parameters(net, hv_bus=N6, lv_bus=N104, sn_mva=550.0, name='N6N104', shift_degree=330.0, vn_hv_kv=380.0, vn_lv_kv=150.0, vkr_percent=0.146, vk_percent=11.440931605424446, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=2,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
-
+pp.create_transformer_from_parameters(net, hv_bus=N6, lv_bus=N104, sn_mva=550.0, name='N6N104', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=150.0, vkr_percent=0.146, vk_percent=11.440931605424446, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=2,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
 pp.create_transformer_from_parameters(net, hv_bus=N1, lv_bus=M1, sn_mva=1000.0, name='M1N1', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=20.0, vkr_percent=0.23, vk_percent=10.702471677140752, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=8,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
 pp.create_transformer_from_parameters(net, hv_bus=N1, lv_bus=M2, sn_mva=1000.0, name='M2N1', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=20.0, vkr_percent=0.117, vk_percent=9.854694566550501, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=6,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
 pp.create_transformer_from_parameters(net, hv_bus=N10, lv_bus=M6, sn_mva=1000.0, name='M6N10', shift_degree=0.0, vn_hv_kv=380.0, vn_lv_kv=20.0, vkr_percent=0.25, vk_percent=13.002403623945844, pfe_kw=0, i0_percent=0.0, tap_min=-20, tap_max=20, tap_step_percent=1, tap_pos=10,tap_neutral=0, tap_side="hv", in_service=True,max_loading_percent = load_max,tap_changer_type="Ratio")
@@ -160,22 +158,214 @@ Launch the Power Flow routine here
 
 Display the results you need
 
-"""
+# """
 
-import pandas as pd
+import copy
+import matplotlib.pyplot as plt
+
+# === Question 2.1 ===
+
+idx = net.trafo.index[net.trafo.name == "N6N104"][0]
+
+angles = np.linspace(0, -30, 31)
 kw = dict(run_control=True, calculate_voltage_angles=True, init="dc", max_iteration=50)
 
-rows = []
-for ang in [0, 5, 10, 15, 20, 25, 30, 330]:   # 330 = Yd11
-    net.trafo.loc[5, "shift_degree"] = ang
-    try:
-        pp.runpp(net, **kw)
-        rows.append(dict(shift=ang,
-                         P_T5=net.res_trafo.at[5, "p_hv_mw"],
-                         Q_T5=net.res_trafo.at[5, "q_hv_mvar"],
-                         load_T5=net.res_trafo.at[5, "loading_percent"],
-                         load_T2=net.res_trafo.at[2, "loading_percent"],
-                         Vmin=net.res_bus.vm_pu.min()))
-    except pp.LoadflowNotConverged:
-        rows.append(dict(shift=ang, P_T5="no conv."))
-print(pd.DataFrame(rows))
+load_pp = []
+# load_approx = []
+for ang in angles:
+    n = copy.deepcopy(net)
+    n.trafo.at[idx, "shift_degree"] = ang
+    pp.runpp(n, **kw)
+    load_pp.append(n.res_trafo.at[idx, "loading_percent"])
+
+    # t = n.trafo.loc[idx]
+    # n_tap = 1 + (t.tap_pos - t.tap_neutral) * t.tap_step_percent / 100
+    # V1 = n.res_bus.at[t.hv_bus, "vm_pu"] / n_tap
+    # V2 = n.res_bus.at[t.lv_bus, "vm_pu"]
+    # delta = n.res_bus.at[t.hv_bus, "va_degree"] - ang - n.res_bus.at[t.lv_bus, "va_degree"]
+    # delta = np.radians((delta + 180) % 360 - 180)   # en radians
+    # Z = t.vk_percent / 100
+    # load_approx.append(100 * np.sqrt(V1 * V2) * abs(delta) / Z)
+
+# --- Plot ---
+plt.figure(figsize=(9, 5))
+plt.plot(angles, load_pp, "o-", lw=2.5, color="tab:purple", label="Loading pandapower")
+# plt.plot(angles, load_approx, "s--", lw=2, ms=4, color="tab:orange", label=r"Approximation $\sqrt{V_1V_2}\,|\delta|/Z$")
+plt.axhline(load_max, color="red", ls=":", label=f"Limite ({load_max:.0f} %)")
+plt.xlim(0, -30)
+plt.xlabel("shift_degree (°)")
+plt.ylabel("Loading (%)")
+plt.title("Loading of transformer N6N104")
+plt.grid(True, alpha=0.3)
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+idx = net.trafo.index[net.trafo.name == "N6N104"][0]
+net.trafo.at[idx, "shift_degree"] = 0
+
+# === Question 2.2 ===
+
+idx_N3N101 = net.trafo.index[net.trafo.name == "N3N101"][0]
+
+vk = net.trafo.at[idx_N3N101, "vk_percent"]
+vkr = net.trafo.at[idx_N3N101, "vkr_percent"]
+
+n_tap0 = 1 + (net.trafo.at[idx_N3N101, "tap_pos"] - net.trafo.at[idx_N3N101, "tap_neutral"]) * net.trafo.at[idx_N3N101, "tap_step_percent"]/ 100
+
+z = vk/100
+r = vkr/100
+Z = r + 1j * np.sqrt(z**2 - r**2)
+
+taps = np.arange(-16, 3, 1)
+
+kw = dict(run_control=True, calculate_voltage_angles=True, init="dc", max_iteration=50)
+
+n_list = []
+P_lv_N3N101 = []
+Q_lv_N3N101 = []
+
+for tap in taps:
+    n = copy.deepcopy(net)
+    n.trafo.at[idx_N3N101, "tap_pos"] = tap
+    pp.runpp(n, **kw)
+
+    n_tap = 1 + (tap - n.trafo.at[idx_N3N101, "tap_neutral"]) * n.trafo.at[idx_N3N101, "tap_step_percent"]/ 100
+
+    n_list.append(n_tap)
+    P_lv_N3N101.append(n.res_trafo.at[idx_N3N101, "p_lv_mw"])
+    Q_lv_N3N101.append(n.res_trafo.at[idx_N3N101, "q_lv_mvar"])
+
+plt.figure(figsize=(9, 6))
+plt.plot(n_list, P_lv_N3N101, "o-", lw=2, color="tab:blue", label="P_lv (MW)")
+plt.plot(n_list, Q_lv_N3N101, "s-", lw=2, color="tab:orange", label="Q_lv (MVAr)")
+plt.axvline(n_tap0, color="gray", ls=":", label=f"n initial = {n_tap0:.2f}")
+plt.xlabel("n = 1 + tap_pos / 100")
+plt.ylabel("Power (MW / MVAr)")
+plt.title("Transformer N3N101")
+plt.grid()
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+net.trafo.at[idx_N3N101, "tap_pos"] = -7
+
+# === Question 2.3 ===
+
+shift0 = net.trafo.at[idx_N3N101, "shift_degree"]
+shifts = np.arange(-10, 11, 1)
+
+kw = dict(run_control=True, calculate_voltage_angles=True, init="dc", max_iteration=50)
+
+shift_list = []
+P_lv_N3N101 = []
+Q_lv_N3N101 = []     
+dtheta = []
+
+for shift in shifts:
+    n = copy.deepcopy(net)
+    n.trafo.at[idx_N3N101, "shift_degree"] = shift
+    pp.runpp(n, **kw)
+
+    shift_list.append(shift)
+    P_lv_N3N101.append(n.res_trafo.at[idx_N3N101, "p_lv_mw"])
+    Q_lv_N3N101.append(n.res_trafo.at[idx_N3N101, "q_lv_mvar"])
+
+fig, ax = plt.subplots(figsize=(9, 6))
+ax.plot(shift_list, P_lv_N3N101, "o-", lw=2.5, color="tab:blue", label="P_lv (MW)")
+ax.plot(shift_list, Q_lv_N3N101, "s-", lw=2.5, color="tab:orange", label="Q_lv (MVAr)")
+
+ax.axvline(shift0, color="gray", ls=":", label=f"shift initial = {shift0:.0f}°")
+
+ax.set_xlabel("shift_degree φ (°)")
+ax.set_ylabel("Power (MW / MVAr)")
+ax.set_title("Transformer N3N101")
+ax.set_axisbelow(True)
+ax.grid()
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+net.trafo.at[idx_N3N101, "shift_degree"] = 0
+
+# === Question 2.4.2 ===
+
+idx_N2N107 = net.trafo.index[net.trafo.name == "N2N107"][0]
+
+kw = dict(run_control=True, calculate_voltage_angles=True, init="dc", max_iteration=50)
+
+n_list = []
+P_lv_N3N101, Q_lv_N3N101 = [], []
+P_lv_N2N107, Q_lv_N2N107 = [], []
+
+for tap in taps:
+
+    n = copy.deepcopy(net)
+    n.trafo.at[idx_N3N101, "tap_pos"] = tap
+    n.trafo.at[idx_N2N107, "tap_pos"] = tap
+    pp.runpp(n, **kw)
+    
+    P_lv_N3N101.append(n.res_trafo.at[idx_N3N101, "p_lv_mw"])
+    Q_lv_N3N101.append(n.res_trafo.at[idx_N3N101, "q_lv_mvar"])
+
+    P_lv_N2N107.append(n.res_trafo.at[idx_N2N107, "p_lv_mw"])
+    Q_lv_N2N107.append(n.res_trafo.at[idx_N2N107, "q_lv_mvar"])
+
+    n_list.append(tap)
+
+plt.figure(figsize=(9, 6))
+plt.plot(n_list, P_lv_N3N101, "o-",  lw=2, color="tab:blue",   label="P_lv N3N101 (MW)")
+plt.plot(n_list, Q_lv_N3N101, "s-",  lw=2, color="tab:orange", label="Q_lv N3N101 (MVAr)")
+plt.plot(n_list, P_lv_N2N107, "o--", lw=2, color="navy",       label="P_lv N2N107 (MW)")
+plt.plot(n_list, Q_lv_N2N107, "s--", lw=2, color="darkred",    label="Q_lv N2N107 (MVAr)")
+plt.axvline(n_tap0, color="gray", ls=":", label=f"n initial N3N101 = {n_tap0:.2f}")
+plt.xlabel("n = 1 + tap_pos / 100")
+plt.ylabel("Power (MW / MVAr)")
+plt.title("Transformers N3N101 vs N2N107")
+plt.grid()
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+net.trafo.at[idx_N3N101, "tap_pos"] = -7
+net.trafo.at[idx_N2N107, "tap_pos"] = 8
+
+# === Question 2.4.3 ===
+
+shift_list = []
+P_lv_N3N101, Q_lv_N3N101 = [], []
+P_lv_N2N107, Q_lv_N2N107 = [], []
+
+for shift in shifts:
+   
+    n = copy.deepcopy(net)
+    n.trafo.at[idx_N3N101, "shift_degree"] = shift
+    n.trafo.at[idx_N2N107, "shift_degree"] = shift
+    pp.runpp(n, **kw)
+
+    P_lv_N3N101.append(n.res_trafo.at[idx_N3N101, "p_lv_mw"])
+    Q_lv_N3N101.append(n.res_trafo.at[idx_N3N101, "q_lv_mvar"])
+
+    P_lv_N2N107.append(n.res_trafo.at[idx_N2N107, "p_lv_mw"])
+    Q_lv_N2N107.append(n.res_trafo.at[idx_N2N107, "q_lv_mvar"])
+
+    shift_list.append(shift)
+
+fig, ax = plt.subplots(figsize=(9, 6))
+ax.plot(shift_list, P_lv_N3N101, "o-",  lw=2.5, color="tab:blue",   label="P_lv N3N101 (MW)")
+ax.plot(shift_list, Q_lv_N3N101, "s-",  lw=2.5, color="tab:orange", label="Q_lv N3N101 (MVAr)")
+ax.plot(shift_list, P_lv_N2N107, "o--", lw=2.5, color="navy",       label="P_lv N2N107 (MW)")
+ax.plot(shift_list, Q_lv_N2N107, "s--", lw=2.5, color="darkred",    label="Q_lv N2N107 (MVAr)")
+ax.axvline(shift0, color="gray", ls=":", label=f"shift initial = {shift0:.0f}°")
+
+ax.set_xlabel("shift_degree φ (°)")
+ax.set_ylabel("Power (MW / MVAr)")
+ax.set_title("Transformers N3N101 vs N2N107 : effect of the phase angle")
+ax.set_axisbelow(True)
+ax.grid()
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+net.trafo.at[idx_N3N101, "shift_degree"] = 0
+net.trafo.at[idx_N2N107, "shift_degree"] = 0
