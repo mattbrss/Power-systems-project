@@ -148,3 +148,62 @@ ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,16, 1.01,1.021, or
 ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,17, 1.01,1.021, order = 0)
 ct.controller.trafo.DiscreteTapControl.DiscreteTapControl(net,18, 1.01,1.021, order = 0)
 
+###################################################
+# Méthode: On ajoute une source et une charge. On veut que la source fournisse la charge demander plus les pertes.
+# On calcul donc les pertes à l'état de réf (le script fournit) et la puissance que fournit le slack node,
+# puis on augment la puissance du générateur jusqu'à ce que le slack node retrouve son état initial, c'est à dire
+# quand le générateur compense aussi les pertes dû au lignes et au transformateurs
+###################################################
+
+pp.runpp(net, enforce_q_lims=False)  
+
+p_G8_init = net.res_gen.loc[G8, "p_mw"]
+p_slack_init = net.res_gen.loc[G6, "p_mw"]
+p_loss_init = net.res_line["pl_mw"].sum() + net.res_trafo["pl_mw"].sum()
+print(f"Puissance reactive de G8 : {net.res_gen.loc[G8,"q_mvar"]} MVAr")
+
+p_from_init = net.res_line["p_from_mw"].copy()
+p_to_init = net.res_line["p_to_mw"].copy()
+
+print(f"Initial losses: {p_loss_init} [MW]")
+print(f"Initial power in the slack: {p_slack_init} [MW]")
+print(f"Initial Power of the Generator at Node N14: {p_G8_init} [MW]")
+
+net.load.loc[LOAD_N206, "p_mw"] += 100.0
+net.load.loc[LOAD_N206, "q_mvar"] += 50.0
+
+p_G8_target = p_G8_init + 100.0
+net.gen.loc[G8, "p_mw"] = p_G8_target
+
+tol = 0.1      # bien en dessous de la tolérance de 0.5 MW demandée
+max_iter = 100
+
+for it in range(max_iter):
+    pp.runpp(net, enforce_q_lims=False)
+    if not net.converged:
+        raise RuntimeError(f"Non-convergence à l'itération {it}")
+
+    p_slack_curr = net.res_gen.loc[G6, "p_mw"]
+    p_loss_curr = net.res_line["pl_mw"].sum() + net.res_trafo["pl_mw"].sum()
+
+    # Si G8 compense exactement la charge + les pertes additionnelles,
+    # le slack retrouve sa contribution active initiale (p_slack_curr ≈ p_slack_init)
+    delta_slack = p_slack_curr - p_slack_init
+
+    if abs(delta_slack) <= tol:
+        print(f"Convergé en {it + 1} itérations !")
+        break
+
+    # Mise à jour par point fixe : si le slack fournit delta_slack en trop,
+    # on augmente d'autant la consigne de G8
+    p_G8_target += delta_slack
+    net.gen.loc[G8, "p_mw"] = p_G8_target
+else:
+    print("Attention : max_iter atteint sans passer sous la tolérance.")
+
+p_G8_final = net.res_gen.loc[G8, "p_mw"]
+p_loss_final = net.res_line["pl_mw"].sum() + net.res_trafo["pl_mw"].sum()
+
+print(f"Puissance active finale de G8 : {p_G8_final:.3f} MW (augmentation : +{p_G8_final - p_G8_init:.3f} MW)")
+print(f"Pertes actives additionnelles   : +{p_loss_final - p_loss_init:.3f} MW")
+print(f"Puissance reactive de G8 à la fin : {net.res_gen.loc[G8,"q_mvar"]} MVAr")

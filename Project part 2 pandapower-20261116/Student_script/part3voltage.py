@@ -25,16 +25,16 @@ N8 = pp.create_bus(net, vn_kv=380.0, name="N8", in_service=True, max_vm_pu=vmax,
 N9 = pp.create_bus(net, vn_kv=380.0, name="N9", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (1,-3))
 N10 = pp.create_bus(net, vn_kv=380.0, name="N10", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (1,-4))
 N13 = pp.create_bus(net, vn_kv=380.0, name="N13", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (5,-4))
-N104 = pp.create_bus(net, vn_kv=150.0, name="N104", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (2,-2))
+N104 = pp.create_bus(net, vn_kv=150.0, name="N104", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (2,-2)) #
 N203 = pp.create_bus(net, vn_kv=15.0, name="N203", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (2,-3))
 N206 = pp.create_bus(net, vn_kv=15.0, name="N206", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (6,0))
-N102 = pp.create_bus(net, vn_kv=150.0, name="N102", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (2,1))
+N102 = pp.create_bus(net, vn_kv=150.0, name="N102", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (2,1)) #
 N202 = pp.create_bus(net, vn_kv=15.0, name="N202", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (2,0))
-N105 = pp.create_bus(net, vn_kv=150.0, name="N105", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (5,-2))
+N105 = pp.create_bus(net, vn_kv=150.0, name="N105", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (5,-2)) #
 N205 = pp.create_bus(net, vn_kv=15.0, name="N205", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (5.5,-3))
-N101 = pp.create_bus(net, vn_kv=150.0, name="N101", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (0.5,1))
+N101 = pp.create_bus(net, vn_kv=150.0, name="N101", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (0.5,1)) #
 N201 = pp.create_bus(net, vn_kv=15.0, name="N201", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (1,0))
-N107 = pp.create_bus(net, vn_kv=150.0, name="N107", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (8,1))
+N107 = pp.create_bus(net, vn_kv=150.0, name="N107", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (8,1)) #
 N207 = pp.create_bus(net, vn_kv=15.0, name="N207", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (8,0))
 N204 = pp.create_bus(net, vn_kv=15.0, name="N204", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (5,0))
 N12 = pp.create_bus(net, vn_kv=380.0, name="N12", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (0,-3))
@@ -45,8 +45,8 @@ N1 = pp.create_bus(net, vn_kv=380.0, name="N1", in_service=True, max_vm_pu=vmax,
 N2 = pp.create_bus(net, vn_kv=380.0, name="N2", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (8,2))
 N3 = pp.create_bus(net, vn_kv=380.0, name="N3", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (0.5,2))
 N5 = pp.create_bus(net, vn_kv=380.0, name="N5", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (6,2))
-N103 = pp.create_bus(net, vn_kv=150.0, name="N103", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (4.5,1))
-N106 = pp.create_bus(net, vn_kv=150.0, name="N106", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (6,1))
+N103 = pp.create_bus(net, vn_kv=150.0, name="N103", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (4.5,1)) #
+N106 = pp.create_bus(net, vn_kv=150.0, name="N106", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (6,1)) #
 N14 = pp.create_bus(net, vn_kv=380.0, name="N14", in_service=True, max_vm_pu=vmax, min_vm_pu = vmin, controllable = True, geodata = (6,-4))
 
 
@@ -69,16 +69,16 @@ LOAD_N204 = pp.create_load(net, bus=N204, p_mw=360.0, q_mvar=180.0, name="N204",
 
 
 # List of Shunts:
-pp.create_shunt(net, bus=N104, q_mvar=-75.0, in_service=True)
+pp.create_shunt(net, bus=N104, q_mvar=-75.0, in_service=True) #
 pp.create_shunt(net, bus=N203, q_mvar=-45.0, in_service=True)
 pp.create_shunt(net, bus=N206, q_mvar=-45.0, in_service=True)
-pp.create_shunt(net, bus=N102, q_mvar=-75.0, in_service=True)
+pp.create_shunt(net, bus=N102, q_mvar=-75.0, in_service=True) #
 pp.create_shunt(net, bus=N202, q_mvar=-45.0, in_service=True)
-pp.create_shunt(net, bus=N105, q_mvar=-75.0, in_service=True)
+pp.create_shunt(net, bus=N105, q_mvar=-75.0, in_service=True) #
 pp.create_shunt(net, bus=N205, q_mvar=-45.0, in_service=True)
-pp.create_shunt(net, bus=N101, q_mvar=-75.0, in_service=True)
+pp.create_shunt(net, bus=N101, q_mvar=-75.0, in_service=True) #
 pp.create_shunt(net, bus=N201, q_mvar=-45.0, in_service=True)
-pp.create_shunt(net, bus=N107, q_mvar=-75.0, in_service=True)
+pp.create_shunt(net, bus=N107, q_mvar=-75.0, in_service=True) #
 pp.create_shunt(net, bus=N207, q_mvar=-45.0, in_service=True)
 pp.create_shunt(net, bus=N204, q_mvar=-45.0, in_service=True)
 
@@ -163,3 +163,58 @@ Display the results you need
 Enforce the reactive power limits 
 
 """
+
+# Question 1
+S_n = net.gen.loc[G1,"sn_mva"] # [MVA] the nominal apparent power of the generator 1
+S_b = S_n
+P_n = 850 # [MW] the nominal active power of the generator 1
+P = net.gen.loc[G1,"p_mw"] # [MW] the used power of the generator 1
+P_n = P_n/S_b
+P = P/S_b
+S_n = S_n/S_b
+Q_n = np.sqrt(S_n**2 - P_n**2)
+X_s = 2.2 # [pu]
+U_nom = 1 # [pu]
+I_nom = S_n/U_nom # [pu] = I_max
+U = net.gen.loc[G1,"vm_pu"] # [pu]
+E_0_max = (X_s/U_nom)*np.sqrt(P_n**2 + (Q_n + (U_nom**2)/X_s)**2)
+Q_S_max = np.sqrt((U*I_nom)**2 - P**2)
+Q_R_max = np.sqrt(((E_0_max*U)/X_s)**2 - P**2) - (U**2)/X_s
+Q_max = np.min((Q_S_max,Q_R_max)) # we take the minimal value to ensure that the two conditions are met
+print(f"Puissance reactive maximale de G1 : {Q_max*S_b:.3f} [MVAr] et Puissance reactive fournie dans le code: {net.gen.loc[G1,"max_q_mvar"]} [MVAr]")
+
+
+# Question 2
+pp.runpp(net,enforce_q_lims=True)
+plot.pf_res_plotly(net) # Ref
+
+V_ref = net.gen.loc[G2,"vm_pu"]
+delta_v = 0.05
+net.gen.loc[G2,"vm_pu"] += delta_v
+pp.runpp(net,enforce_q_lims=True)
+plot.pf_res_plotly(net) # + delta_v
+
+net.gen.loc[G2,"vm_pu"] = V_ref
+net.gen.loc[G2,"vm_pu"] -= delta_v
+pp.runpp(net,enforce_q_lims=True)
+plot.pf_res_plotly(net) # - delta_v
+
+net.gen.loc[G2,"vm_pu"] = V_ref
+pp.runpp(net,enforce_q_lims=True)
+
+# Question 3
+P_tot = net.load["p_mw"].sum()
+Q_tot = net.load["q_mvar"].sum()
+Q_ideal = Q_tot + net.shunt["q_mvar"].sum()
+
+buses_150kv = net.bus[net.bus["vn_kv"] == 150].index
+shunts_150kv_cap = net.shunt[net.shunt["bus"].isin(buses_150kv)].index
+net.shunt.loc[shunts_150kv_cap, "in_service"] = False
+
+active_shunts = net.shunt[net.shunt["in_service"]]
+Q_tot += active_shunts["q_mvar"].sum()
+
+p_f_ideal = P_tot/(np.sqrt(P_tot**2 + Q_ideal**2))
+p_f = P_tot/(np.sqrt(P_tot**2 + Q_tot**2))
+
+print(f"Facteur de puissance du système total : {p_f_ideal:.5f} [/] et Facteur de puissance du système sans les shunt des bus à 150kV: {p_f:.5f} [/]")
